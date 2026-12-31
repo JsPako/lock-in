@@ -68,5 +68,10 @@ async function tick() {
 
     if (s.enabled && host && tracked(host, s.websites)) usage.seconds += 1;
 
+    if (s.enabled && !usage.triggered && usage.seconds >= s.limitMinutes * 60) {
+        usage.triggered = true;
+        await browser.storage.local.set({ blocked: true });
+    }
+
     await browser.storage.local.set({ usage });
 }
