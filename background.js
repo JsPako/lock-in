@@ -232,8 +232,10 @@ async function runTick() {
         if (usage.reminderAt > latest) {
             usage.reminderAt = latest;
             await browser.alarms.clear(REMINDER);
-        } else if (!usage.reminderAt && Date.now() < end.getTime()) {
+        } else if (!usage.reminderAt) {
+            // A past time here (cutoff already passed) locks on the next check
             usage.reminderAt = latest;
+            await browser.alarms.clear(REMINDER);
         }
     }
 
