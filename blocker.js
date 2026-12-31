@@ -1,5 +1,6 @@
 (async function () {
     let overlay = null;
+    let host = null;
 
     async function checkBlocked() {
         const data = await browser.storage.local.get([
@@ -27,13 +28,13 @@
             inset: "0",
             zIndex: "2147483647",
             background: "rgba(0,0,0,0.65)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontFamily: "Arial, sans-serif",
-            margin: "0",
-            padding: "20px",
-            boxSizing: "border-box"
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontFamily: "Arial, sans-serif",
+                      margin: "0",
+                      padding: "20px",
+                      boxSizing: "border-box"
         });
 
         const container = document.createElement("div");
@@ -121,14 +122,44 @@
 
         overlay.appendChild(container);
 
-        document.documentElement.appendChild(overlay);
+        overlay.addEventListener("click", event => {
+            event.stopPropagation();
+            event.preventDefault();
+            input.focus();
+        }, true);
+
+        overlay.addEventListener("keydown", event => {
+            if (
+                event.key === "Escape" ||
+                event.key === "F5" ||
+                (event.ctrlKey && event.key.toLowerCase() === "r")
+            ) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }, true);
+
+        // A shadow root keeps the website's styles out of the lock box
+        host = document.createElement("div");
+        host.style.setProperty("all", "initial", "important");
+        host.attachShadow({ mode: "closed" }).appendChild(overlay);
+
+        // Stop site shortcuts (such as YouTube's) reacting to typing
+        for (const type of ["keydown", "keypress", "keyup"]) {
+            host.addEventListener(type, event => event.stopPropagation());
+        }
+
+        document.documentElement.appendChild(host);
 
         input.focus();
     }
 
     function removeReminder() {
-        overlay?.remove();
-        overlay = null;
+        if (overlay) {
+            host.remove();
+            host = null;
+            overlay = null;
+        }
     }
 
     await checkBlocked();
