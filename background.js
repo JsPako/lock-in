@@ -157,6 +157,8 @@ async function runTick() {
         tracked(host, settings.websites)
     );
 
+    let cutoff = settings.reminderCutoff;
+
     if (
         settings.enabled &&
         !usage.triggered &&
@@ -166,6 +168,20 @@ async function runTick() {
         usage.triggeredAt = Date.now();
 
         usage.reminderAt = await scheduleReminder(settings);
+    }
+
+    // Over the limit and not yet locked: lock by a minute before the cutoff
+    if (settings.enabled && usage.triggered && !usage.locked) {
+        const end = new Date();
+        end.setHours(0, minutes(cutoff), 0, 0);
+        const latest = end.getTime() - 60000;
+
+        if (usage.reminderAt > latest) {
+            usage.reminderAt = latest;
+            await browser.alarms.clear(REMINDER);
+        } else if (!usage.reminderAt && Date.now() < end.getTime()) {
+            usage.reminderAt = latest;
+        }
     }
 
     // Show a due reminder, or restore its alarm after a restart
