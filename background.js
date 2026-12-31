@@ -14,6 +14,7 @@ function today() {
         String(d.getDate()).padStart(2, "0")
     ].join("-");
 }
+
 function tracked(host, websites) {
     host = host.toLowerCase();
 
@@ -37,6 +38,7 @@ function tracked(host, websites) {
         );
     });
 }
+
 async function getCurrentHost() {
     try {
         const win = await browser.windows.getLastFocused();
@@ -55,4 +57,16 @@ async function getCurrentHost() {
         return null;
     }
 }
-async function tick() { /* TODO: add time, check limit */ }
+
+setInterval(tick, 1000);
+
+async function tick() {
+    const { settings, usage: saved } = await browser.storage.local.get(["settings", "usage"]);
+    const s = { ...DEFAULTS, ...settings };
+    const usage = saved?.date === today() ? saved : { date: today(), seconds: 0 };
+    const host = await getCurrentHost();
+
+    if (s.enabled && host && tracked(host, s.websites)) usage.seconds += 1;
+
+    await browser.storage.local.set({ usage });
+}
