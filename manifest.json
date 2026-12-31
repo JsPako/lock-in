@@ -1,0 +1,6 @@
+{
+  "manifest_version": 3,
+  "name": "LOCK IN",
+  "version": "0.1.0",
+  "browser_specific_settings": { "gecko": { "id": "lockin_146@jpako.com" } }
+}
