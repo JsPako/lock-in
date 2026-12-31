@@ -1,7 +1,9 @@
 const defaults = {
     websites: [
         "youtube.com",
-        "jellyfin"
+        "facebook.com",
+        "instagram.com",
+        "tiktok.com"
     ],
 
     limitMinutes: 60,
