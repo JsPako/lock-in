@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LOCK IN",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "permissions": ["storage", "tabs"],
   "background": { "scripts": ["background.js"] },
   "browser_specific_settings": { "gecko": { "id": "lockin_146@jpako.com" } },

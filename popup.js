@@ -1,6 +1,14 @@
-function formatTime(total) {
-    const s = Math.floor(total);
-    return `${Math.floor(s / 60)} min ${s} sec`;
+function formatTime(totalSeconds) {
+    const seconds = Math.floor(totalSeconds);
+
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+
+    if (hours > 0) {
+        return `${hours}h ${minutes} min ${seconds % 60} sec`;
+    }
+
+    return `${minutes} min ${seconds % 60} sec`;
 }
 
 async function update() {
