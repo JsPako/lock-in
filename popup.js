@@ -72,3 +72,4 @@ async function update() {
 }
 
 update();
+setInterval(update, 1000);
