@@ -9,8 +9,24 @@ const DEFAULTS = {
     activeDays: [0, 1, 2, 3, 4, 5, 6],
 
     phrase: "I'm going to start living!",
+
     enabled: true
 };
+
+const TICK = "usage-tick";
+const REMINDER = "random-reminder";
+
+let queue = Promise.resolve();
+
+function today() {
+    const d = new Date();
+
+    return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0")
+    ].join("-");
+}
 
 function minutes(value) {
     const [h, m] = value.split(":").map(Number);
@@ -28,16 +44,6 @@ function scheduled(settings) {
         current >= minutes(settings.startTime) &&
         current < minutes(settings.endTime)
     );
-}
-
-function today() {
-    const d = new Date();
-
-    return [
-        d.getFullYear(),
-        String(d.getMonth() + 1).padStart(2, "0"),
-        String(d.getDate()).padStart(2, "0")
-    ].join("-");
 }
 
 function tracked(host, websites) {
@@ -91,35 +97,126 @@ async function scheduleReminder(settings) {
 
     if (Date.now() >= cutoff.getTime()) return;
 
-    // The random delay always ends before the cutoff
     const remaining = cutoff.getTime() - Date.now();
 
-    await browser.alarms.create("random-reminder", {
+    await browser.alarms.create(REMINDER, {
         delayInMinutes: Math.random() * remaining / 60000
     });
 }
 
-setInterval(tick, 1000);
+// Run one tick at a time so two events cannot overwrite each other
+function tick() {
+    queue = queue.then(runTick).catch(console.error);
+    return queue;
+}
+
+async function runTick() {
+    const data = await browser.storage.local.get([
+        "settings",
+        "usage",
+        "lastSample"
+    ]);
+
+    const settings = { ...DEFAULTS, ...data.settings };
+
+    let usage = data.usage || {
+        date: today(),
+        seconds: 0,
+        triggered: false
+    };
+
+    if (usage.date !== today()) {
+        usage = { date: today(), seconds: 0, triggered: false };
+
+        await browser.storage.local.set({ blocked: false });
+        await browser.alarms.clear(REMINDER);
+    }
+
+    const now = Date.now();
+
+    // Kept in storage because the background script is unloaded when idle
+    const last = data.lastSample || { time: now, counting: false };
+
+    const elapsed = Math.min(Math.max(0, (now - last.time) / 1000), 90);
+
+    // Credit the time since the last tick to what was open then
+    if (last.counting) {
+        usage.seconds += elapsed;
+    }
+
+    const host = await getCurrentHost();
+
+    const win = await browser.windows.getLastFocused().catch(() => null);
+
+    const counting = Boolean(
+        win?.focused &&
+        host &&
+        scheduled(settings) &&
+        tracked(host, settings.websites)
+    );
+
+    if (
+        settings.enabled &&
+        !usage.triggered &&
+        usage.seconds >= settings.limitMinutes * 60
+    ) {
+        usage.triggered = true;
+        await scheduleReminder(settings);
+    }
+
+    await browser.storage.local.set({
+        usage,
+        lastSample: { time: now, counting }
+    });
+}
 
 browser.alarms.onAlarm.addListener(async alarm => {
-    if (alarm.name === "random-reminder") {
+    if (alarm.name === TICK) {
+        await tick();
+    }
+
+    if (alarm.name === REMINDER) {
         await browser.storage.local.set({ blocked: true });
-        await browser.alarms.clear("random-reminder");
+        await browser.alarms.clear(REMINDER);
     }
 });
 
-async function tick() {
-    const { settings, usage: saved } = await browser.storage.local.get(["settings", "usage"]);
-    const s = { ...DEFAULTS, ...settings };
-    const usage = saved?.date === today() ? saved : { date: today(), seconds: 0 };
-    const host = await getCurrentHost();
+browser.tabs.onActivated.addListener(() => tick());
 
-    if (scheduled(s) && host && tracked(host, s.websites)) usage.seconds += 1;
+browser.tabs.onUpdated.addListener((id, change) => {
+    if (change.url) tick();
+});
 
-    if (s.enabled && !usage.triggered && usage.seconds >= s.limitMinutes * 60) {
-        usage.triggered = true;
-        await scheduleReminder(s);
+browser.windows.onFocusChanged.addListener(() => tick());
+
+browser.runtime.onStartup.addListener(async () => {
+    await browser.storage.local.remove("lastSample");
+
+    await browser.alarms.create(TICK, {
+        periodInMinutes: 1
+    });
+
+    await tick();
+});
+
+browser.runtime.onInstalled.addListener(async () => {
+    const data = await browser.storage.local.get("settings");
+
+    if (!data.settings) {
+        await browser.storage.local.set({
+            settings: DEFAULTS
+        });
     }
 
-    await browser.storage.local.set({ usage });
-}
+    await browser.alarms.create(TICK, {
+        periodInMinutes: 1
+    });
+
+    await tick();
+});
+
+browser.alarms.create(TICK, {
+    periodInMinutes: 1
+});
+
+tick();
