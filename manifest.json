@@ -1,40 +1,49 @@
 {
   "manifest_version": 3,
   "name": "LOCK IN",
-  "version": "1.7.0",
+  "version": "1.7.1",
+  "description": "Enough wasting time, you should start LIVING.",
   "permissions": [
     "storage",
     "tabs",
     "alarms"
   ],
-  "background": {
-    "scripts": [
-      "background.js"
-    ]
-  },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "lockin_146@jpako.com"
-    }
-  },
-  "action": {
-    "default_popup": "popup.html"
-  },
-  "options_ui": {
-    "page": "options.html"
-  },
   "host_permissions": [
     "<all_urls>"
   ],
+  "background": {
+    "scripts": ["background.js"]
+  },
+  "action": {
+    "default_title": "LOCK IN",
+    "default_popup": "popup.html"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "content_scripts": [
     {
-      "matches": [
-        "<all_urls>"
-      ],
-      "js": [
-        "blocker.js"
-      ],
+      "matches": ["<all_urls>"],
+      "js": ["blocker.js"],
       "run_at": "document_start"
     }
-  ]
+  ],
+
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "lockin_146@jpako.com",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": {
+      "required": ["none"]
+      }
+    }
+  }
 }

@@ -1,6 +1,11 @@
 <!DOCTYPE html>
-<meta charset="UTF-8">
-<style>
+<html>
+<head>
+  <meta charset="UTF-8">
+
+  <title>LOCK IN Settings</title>
+
+  <style>
     * {
       box-sizing: border-box;
     }
@@ -94,30 +99,145 @@
       color: #777777;
     }
   </style>
+</head>
 
-<h1>LOCK IN</h1>
-<div class="section">
-<label>Websites <textarea id="websites"></textarea></label>
-<label>Daily limit (minutes) <input id="limit" type="number"></label>
-<label>Start tracking <input id="start" type="time"></label>
-<label>Stop tracking <input id="end" type="time"></label>
-<label>Latest reminder time <input id="cutoff" type="time"></label>
-<label><input id="twice" type="checkbox" style="width:auto"> Lock me again if I hit my limit early in the day. (before 12:00)</label>
-<label>Second lockout at (guaranteed at this time).</label>
-<input id="second" type="time" min="12:00">
-<label>Active days</label>
-<div class="days">
-  <label><input type="checkbox" value="1"> Monday</label>
-  <label><input type="checkbox" value="2"> Tuesday</label>
-  <label><input type="checkbox" value="3"> Wednesday</label>
-  <label><input type="checkbox" value="4"> Thursday</label>
-  <label><input type="checkbox" value="5"> Friday</label>
-  <label><input type="checkbox" value="6"> Saturday</label>
-  <label><input type="checkbox" value="0"> Sunday</label>
-</div>
-<label>Exit phrase <input id="phrase"></label>
-<label><input id="enabled" type="checkbox"> Enable</label>
-</div>
-<button id="save">Save</button>
-<span id="status"></span>
-<script src="options.js"></script>
+<body>
+
+  <h1>LOCK IN</h1>
+
+  <p style="color:#888888">
+    Brainrot is called that for a reason. Stop rotting yours.
+  </p>
+
+  <div class="section">
+
+    <h2>Website tracking</h2>
+
+    <label>Websites to track</label>
+
+    <textarea
+      id="websites"
+      rows="4"
+      placeholder="youtube.com&#10;facebook.com&#10;instagram.com&#10;tiktok.com&#10;"
+    ></textarea>
+
+    <small>
+      Enter one domain per line.
+    </small>
+
+    <label>Daily limit (minutes)</label>
+
+    <input
+      id="limit"
+      type="number"
+      min="1"
+      max="1440"
+    >
+
+  </div>
+
+  <div class="section">
+
+    <h2>Schedule</h2>
+
+    <label>Start tracking</label>
+
+    <input id="start" type="time">
+
+    <label>Stop tracking</label>
+
+    <input id="end" type="time">
+
+    <label>Latest reminder time</label>
+
+    <input id="cutoff" type="time">
+
+    <label>
+      <input id="twice" type="checkbox" style="width:auto">
+      Lock me again if I hit my limit early in the day. (before 12:00)
+    </label>
+
+    <label>Second lockout at (guaranteed at this time).</label>
+
+    <input id="second" type="time" min="12:00">
+
+    <label>Active days</label>
+
+    <div class="days">
+
+      <label>
+        <input type="checkbox" value="1">
+        Monday
+      </label>
+
+      <label>
+        <input type="checkbox" value="2">
+        Tuesday
+      </label>
+
+      <label>
+        <input type="checkbox" value="3">
+        Wednesday
+      </label>
+
+      <label>
+        <input type="checkbox" value="4">
+        Thursday
+      </label>
+
+      <label>
+        <input type="checkbox" value="5">
+        Friday
+      </label>
+
+      <label>
+        <input type="checkbox" value="6">
+        Saturday
+      </label>
+
+      <label>
+        <input type="checkbox" value="0">
+        Sunday
+      </label>
+
+    </div>
+
+  </div>
+
+  <div class="section">
+
+    <h2>Reminder</h2>
+
+    <label>Your custom exit phrase</label>
+
+    <input
+      id="phrase"
+      type="text"
+      placeholder="I'm going to start living!'"
+    >
+
+    <small>
+      You must type this exact phrase to dismiss the reminder.
+    </small>
+
+  </div>
+
+  <div class="section">
+
+    <h2>Extension status</h2>
+
+    <label>
+      <input type="checkbox" id="enabled">
+      Enable LOCK IN
+    </label>
+
+  </div>
+
+  <button id="save">SAVE SETTINGS</button>
+
+  <span id="status"></span>
+
+  <script src="options.js"></script>
+
+</body>
+</html>

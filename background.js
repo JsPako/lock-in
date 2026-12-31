@@ -1,5 +1,11 @@
 const DEFAULTS = {
-    websites: ["youtube.com"],
+    websites: [
+        "youtube.com",
+        "facebook.com",
+        "instagram.com",
+        "tiktok.com"
+    ],
+
     limitMinutes: 60,
 
     startTime: "08:00",
@@ -96,7 +102,10 @@ async function scheduleReminder(settings) {
     const now = new Date();
     const cutoff = new Date(now);
 
-    const [h, m] = settings.reminderCutoff.split(":").map(Number);
+    const [h, m] = settings.reminderCutoff
+    .split(":")
+    .map(Number);
+
     cutoff.setHours(h, m, 0, 0);
 
     if (now >= cutoff) return;
@@ -122,7 +131,10 @@ async function runTick() {
         "lastSample"
     ]);
 
-    const settings = { ...DEFAULTS, ...data.settings };
+    const settings = {
+        ...DEFAULTS,
+        ...data.settings
+    };
 
     let usage = data.usage || {
         date: today(),
@@ -131,9 +143,16 @@ async function runTick() {
     };
 
     if (usage.date !== today()) {
-        usage = { date: today(), seconds: 0, triggered: false };
+        usage = {
+            date: today(),
+            seconds: 0,
+            triggered: false
+        };
 
-        await browser.storage.local.set({ blocked: false });
+        await browser.storage.local.set({
+            blocked: false
+        });
+
         await browser.alarms.clear(REMINDER);
     }
 
@@ -142,7 +161,10 @@ async function runTick() {
     // Kept in storage because the background script is unloaded when idle
     const last = data.lastSample || { time: now, counting: false };
 
-    const elapsed = Math.min(Math.max(0, (now - last.time) / 1000), 90);
+    const elapsed = Math.min(
+        Math.max(0, (now - last.time) / 1000),
+                             90
+    );
 
     // Credit the time since the last tick to what was open then
     if (last.counting) {
@@ -151,7 +173,8 @@ async function runTick() {
 
     const host = await getCurrentHost();
 
-    const win = await browser.windows.getLastFocused().catch(() => null);
+    const win = await browser.windows.getLastFocused()
+    .catch(() => null);
 
     const counting = Boolean(
         win?.focused &&
@@ -178,7 +201,10 @@ async function runTick() {
         usage.triggered = true;
         usage.triggeredAt = Date.now();
 
-        usage.reminderAt = await scheduleReminder(settings);
+        usage.reminderAt = await scheduleReminder({
+            ...settings,
+            reminderCutoff: cutoff
+        });
     }
 
     // The longer you stay over the limit, the more likely an early lock
