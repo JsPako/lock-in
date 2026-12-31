@@ -33,5 +33,3 @@ Then open the extension's settings and set:
 - **Twice daily**: optional fixed second lockout in the evening.
 
 Nothing leaves your machine. All state is in browser.storage.local, and the extension requests no host beyond what it needs to show the lock box.
-
-Git history reconstructed after version 1.7.1.
