@@ -10,7 +10,10 @@ const DEFAULTS = {
 
     phrase: "I'm going to start living!",
 
-    enabled: true
+    enabled: true,
+
+    twiceDaily: false,
+    secondTime: "19:00"
 };
 
 const TICK = "usage-tick";
@@ -157,7 +160,15 @@ async function runTick() {
         tracked(host, settings.websites)
     );
 
+    // With two reminders on, the first is before noon, the second is fixed
+    const d = new Date();
+    const at = value => new Date(d).setHours(0, minutes(value), 0, 0);
+    const fixed = at(settings.secondTime);
     let cutoff = settings.reminderCutoff;
+
+    if (settings.twiceDaily && d.getHours() < 12 && minutes(cutoff) > 720) {
+        cutoff = "12:00";
+    }
 
     if (
         settings.enabled &&
@@ -198,6 +209,22 @@ async function runTick() {
         } else if (!usage.reminderAt && Date.now() < end.getTime()) {
             usage.reminderAt = latest;
         }
+    }
+
+    // Fixed second reminder, only if the limit was reached in the morning
+    if (
+        settings.enabled &&
+        settings.twiceDaily &&
+        usage.triggered &&
+        !usage.fixedDone &&
+        usage.triggeredAt < at("12:00") &&
+        Date.now() >= fixed
+    ) {
+        usage.fixedDone = true;
+        usage.locked = true;
+        delete usage.reminderAt;
+        await browser.alarms.clear(REMINDER);
+        await browser.storage.local.set({ blocked: true });
     }
 
     // Show a due reminder, or restore its alarm after a restart

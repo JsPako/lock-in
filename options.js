@@ -9,7 +9,10 @@ const DEFAULTS = {
     activeDays: [0, 1, 2, 3, 4, 5, 6],
 
     phrase: "I'm going to start living!",
-    enabled: true
+    enabled: true,
+
+    twiceDaily: false,
+    secondTime: "19:00"
 };
 
 async function loadSettings() {
@@ -21,6 +24,8 @@ async function loadSettings() {
     document.getElementById("limit").value = s.limitMinutes;
     document.getElementById("phrase").value = s.phrase;
     document.getElementById("enabled").checked = s.enabled;
+    document.getElementById("twice").checked = s.twiceDaily;
+    document.getElementById("second").value = s.secondTime;
     document.getElementById("start").value = s.startTime;
     document.getElementById("end").value = s.endTime;
     document.getElementById("cutoff").value = s.reminderCutoff;
@@ -40,6 +45,10 @@ async function saveSettings() {
         phrase: document.getElementById("phrase").value,
         enabled: document.getElementById("enabled").checked,
 
+        twiceDaily: document.getElementById("twice").checked,
+
+        secondTime: document.getElementById("second").value,
+
         startTime: document.getElementById("start").value,
         endTime: document.getElementById("end").value,
         reminderCutoff: document.getElementById("cutoff").value,
@@ -57,6 +66,13 @@ async function saveSettings() {
         return;
     }
 
+    if (
+        !(settings.secondTime && minutes(settings.secondTime) >= 720)
+    ) {
+        alert("The second reminder must be at 12:00 or later.");
+        return;
+    }
+
     await browser.storage.local.set({ settings });
 
     document.getElementById("status").textContent = "Settings saved!";
@@ -68,3 +84,12 @@ async function saveSettings() {
 document.getElementById("save").addEventListener("click", saveSettings);
 
 loadSettings();
+
+// A morning time typed into the box is moved up to 12:00
+document.getElementById("second").addEventListener("blur", event => {
+    const value = event.target.value;
+
+    if (value && minutes(value) < 720) {
+        event.target.value = "12:00";
+    }
+});
