@@ -58,7 +58,19 @@ async function getCurrentHost() {
     }
 }
 
+async function scheduleReminder() {
+    await browser.alarms.create("random-reminder",
+        { delayInMinutes: 1 + Math.random() * 30 });
+}
+
 setInterval(tick, 1000);
+
+browser.alarms.onAlarm.addListener(async alarm => {
+    if (alarm.name === "random-reminder") {
+        await browser.storage.local.set({ blocked: true });
+        await browser.alarms.clear("random-reminder");
+    }
+});
 
 async function tick() {
     const { settings, usage: saved } = await browser.storage.local.get(["settings", "usage"]);
@@ -70,7 +82,7 @@ async function tick() {
 
     if (s.enabled && !usage.triggered && usage.seconds >= s.limitMinutes * 60) {
         usage.triggered = true;
-        await browser.storage.local.set({ blocked: true });
+        await scheduleReminder();
     }
 
     await browser.storage.local.set({ usage });
