@@ -1,14 +1,99 @@
 <!DOCTYPE html>
 <meta charset="UTF-8">
 <style>
-/* popup and options */
-body { background: #111; color: #fff; font-family: Arial; padding: 10px; }
-body { width: 300px; }          /* popup only */
-.section { border: 1px solid #444; padding: 10px; }
-.bar { height: 8px; background: #333; }
-.progress { height: 8px; width: 0; background: green; }
-#status-dot { width: 8px; height: 8px; background: green; border-radius: 50%; }
-</style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #111111;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      max-width: 650px;
+      margin: 50px auto;
+      padding: 25px;
+    }
+
+    h1 {
+      letter-spacing: 5px;
+      font-size: 30px;
+    }
+
+    h2 {
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .section {
+      background: #1b1b1b;
+      padding: 22px;
+      margin: 20px 0;
+      border-radius: 10px;
+    }
+
+    label {
+      display: block;
+      margin: 14px 0 7px;
+      color: #aaaaaa;
+      font-size: 14px;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      padding: 12px;
+      background: #111111;
+      color: white;
+      border: 1px solid #444444;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #888888;
+    }
+
+    input[type="checkbox"] {
+      width: auto;
+      margin-right: 7px;
+      accent-color: #888888;
+    }
+
+    .days {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .days label {
+      margin: 5px 0;
+    }
+
+    button {
+      background: #333333;
+      color: white;
+      padding: 14px 25px;
+      border: 1px solid #555555;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #444444;
+    }
+
+    #status {
+      color: #aaaaaa;
+      margin-left: 12px;
+    }
+
+    small {
+      color: #777777;
+    }
+  </style>
 
 <h1>LOCK IN</h1>
 <div class="section">
