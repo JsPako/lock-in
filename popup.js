@@ -15,5 +15,11 @@ async function update() {
     const { usage, settings } = await browser.storage.local.get(["usage", "settings"]);
     document.getElementById("usage").textContent =
         `${formatTime(usage?.seconds || 0)} / ${settings?.limitMinutes || 60} min`;
+
+    const percentage = Math.min(
+        ((usage?.seconds || 0) / ((settings?.limitMinutes || 60) * 60)) * 100,
+        100
+    );
+    document.querySelector(".progress").style.width = `${percentage}%`;
 }
 update();

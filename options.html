@@ -1,6 +1,17 @@
 <!DOCTYPE html>
 <meta charset="UTF-8">
+<style>
+/* popup and options */
+body { background: #111; color: #fff; font-family: Arial; padding: 10px; }
+body { width: 300px; }          /* popup only */
+.section { border: 1px solid #444; padding: 10px; }
+.bar { height: 8px; background: #333; }
+.progress { height: 8px; width: 0; background: green; }
+#status-dot { width: 8px; height: 8px; background: green; border-radius: 50%; }
+</style>
+
 <h1>LOCK IN</h1>
+<div class="section">
 <label>Websites <textarea id="websites"></textarea></label>
 <label>Daily limit (minutes) <input id="limit" type="number"></label>
 <label>Start tracking <input id="start" type="time"></label>
@@ -18,6 +29,7 @@
 </div>
 <label>Exit phrase <input id="phrase"></label>
 <label><input id="enabled" type="checkbox"> Enable</label>
+</div>
 <button id="save">Save</button>
 <span id="status"></span>
 <script src="options.js"></script>
