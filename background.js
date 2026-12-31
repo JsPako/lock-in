@@ -5,7 +5,54 @@ const DEFAULTS = {
     enabled: true
 };
 
-function today() { /* TODO: YYYY-MM-DD */ }
-function tracked(host, websites) { /* TODO */ return false; }
-async function getCurrentHost() { /* TODO */ return null; }
+function today() {
+    const d = new Date();
+
+    return [
+        d.getFullYear(),
+        String(d.getMonth() + 1).padStart(2, "0"),
+        String(d.getDate()).padStart(2, "0")
+    ].join("-");
+}
+function tracked(host, websites) {
+    host = host.toLowerCase();
+
+    return websites.some(site => {
+        site = site.trim().toLowerCase();
+
+        if (!site) return false;
+
+        // Match exact domain or subdomain
+        if (host === site || host.endsWith("." + site)) {
+            return true;
+        }
+
+        // Match domain name across different extensions
+        const domain = site.split(".")[0];
+
+        return (
+            host === domain ||
+            host.startsWith(domain + ".") ||
+            host.includes("." + domain + ".")
+        );
+    });
+}
+async function getCurrentHost() {
+    try {
+        const win = await browser.windows.getLastFocused();
+
+        if (!win.focused) return null;
+
+        const tabs = await browser.tabs.query({
+            active: true,
+            windowId: win.id
+        });
+
+        if (!tabs.length || !tabs[0].url) return null;
+
+        return new URL(tabs[0].url).hostname;
+    } catch {
+        return null;
+    }
+}
 async function tick() { /* TODO: add time, check limit */ }
