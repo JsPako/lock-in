@@ -90,18 +90,20 @@ async function getCurrentHost() {
 }
 
 async function scheduleReminder(settings) {
-    const cutoff = new Date();
+    const now = new Date();
+    const cutoff = new Date(now);
 
     const [h, m] = settings.reminderCutoff.split(":").map(Number);
     cutoff.setHours(h, m, 0, 0);
 
-    if (Date.now() >= cutoff.getTime()) return;
+    if (now >= cutoff) return;
 
-    const remaining = cutoff.getTime() - Date.now();
+    const remaining = cutoff.getTime() - now.getTime();
 
-    await browser.alarms.create(REMINDER, {
-        delayInMinutes: Math.random() * remaining / 60000
-    });
+    const delay = Math.random() * remaining;
+
+    // Returned so it can be saved: alarms are lost when Firefox closes
+    return Date.now() + delay;
 }
 
 // Run one tick at a time so two events cannot overwrite each other
@@ -161,7 +163,22 @@ async function runTick() {
         usage.seconds >= settings.limitMinutes * 60
     ) {
         usage.triggered = true;
-        await scheduleReminder(settings);
+        usage.triggeredAt = Date.now();
+
+        usage.reminderAt = await scheduleReminder(settings);
+    }
+
+    // Show a due reminder, or restore its alarm after a restart
+    if (usage.reminderAt) {
+        if (Date.now() >= usage.reminderAt) {
+            delete usage.reminderAt;
+            usage.locked = true;
+            await browser.storage.local.set({ blocked: true });
+        } else if (!(await browser.alarms.get(REMINDER))) {
+            await browser.alarms.create(REMINDER, {
+                when: usage.reminderAt
+            });
+        }
     }
 
     await browser.storage.local.set({
@@ -176,8 +193,7 @@ browser.alarms.onAlarm.addListener(async alarm => {
     }
 
     if (alarm.name === REMINDER) {
-        await browser.storage.local.set({ blocked: true });
-        await browser.alarms.clear(REMINDER);
+        await tick();
     }
 });
 
