@@ -170,6 +170,22 @@ async function runTick() {
         usage.reminderAt = await scheduleReminder(settings);
     }
 
+    // The longer you stay over the limit, the more likely an early lock
+    const over = (usage.seconds - settings.limitMinutes * 60) / 60;
+    const clock = new Date();
+
+    if (
+        settings.enabled &&
+        !usage.locked &&
+        last.counting &&
+        over > 0 &&
+        clock.getHours() * 60 + clock.getMinutes() < minutes(cutoff) &&
+        Math.random() < 1 - Math.exp(-0.002 * over * (elapsed / 60))
+    ) {
+        usage.reminderAt = Date.now();
+        await browser.alarms.clear(REMINDER);
+    }
+
     // Over the limit and not yet locked: lock by a minute before the cutoff
     if (settings.enabled && usage.triggered && !usage.locked) {
         const end = new Date();
