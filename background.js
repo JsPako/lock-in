@@ -63,19 +63,17 @@ function tracked(host, websites) {
 
         if (!site) return false;
 
-        // Match exact domain or subdomain
+        // Match exact domain or subdomain (shorts.youtube.com)
         if (host === site || host.endsWith("." + site)) {
             return true;
         }
 
-        // Match domain name across different extensions
+        // Match the brand on a different TLD (youtube.co.uk),
+        // but only as the leading label, so lookalike hosts such as
+        // youtube.com.evil.tld are not blocked
         const domain = site.split(".")[0];
 
-        return (
-            host === domain ||
-            host.startsWith(domain + ".") ||
-            host.includes("." + domain + ".")
-        );
+        return host === domain || host.startsWith(domain + ".");
     });
 }
 
