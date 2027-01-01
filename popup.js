@@ -1,3 +1,6 @@
+// Shows how much of the daily limit has been used, as a bar that refreshes every second
+
+// Splits the raw seconds into hours and minutes for display, the hour part is left out when it is under an hour
 function formatTime(totalSeconds) {
     const seconds = Math.floor(totalSeconds);
 
@@ -33,7 +36,8 @@ async function update() {
     ? data.usage.seconds || 0
     : 0;
 
-    // Add the time since the last background check, for display only
+    // Add the time since the last background check, for display only. Capped at 90s
+    // like background.js does, otherwise a stale sample would make the bar jump ahead
     if (data.usage?.date === date && data.lastSample?.counting) {
         seconds += Math.min(
             Math.max(0, (Date.now() - data.lastSample.time) / 1000),
@@ -55,6 +59,7 @@ async function update() {
 
     progress.style.width = `${percentage}%`;
 
+    // If statement for picking the bar colour, it goes green, yellow, orange, then red as the percentage climbs
     let colour;
 
     if (percentage < 50) {
