@@ -1,3 +1,4 @@
+// The defaults here mirror the ones in background.js, kept in sync so the page shows what is actually enforced on first run
 const defaults = {
     websites: [
         "youtube.com",
@@ -22,6 +23,7 @@ const defaults = {
     enabled: true
 };
 
+// Pulls the saved settings from storage and fills the form, falling back to the defaults for anything missing
 async function loadSettings() {
     const data = await browser.storage.local.get("settings");
 
@@ -64,6 +66,7 @@ async function loadSettings() {
     });
 }
 
+// Turns a "HH:MM" value into minutes since midnight so the times can be compared as plain numbers
 function minutes(value) {
     const [h, m] = value.split(":").map(Number);
     return h * 60 + m;
@@ -100,6 +103,7 @@ async function saveSettings() {
         ).map(day => Number(day.value))
     };
 
+    // If statement for checking everything was filled in correct before saving, with safe checks for the numbers and the empty fields
     if (
         !settings.websites.length ||
         !settings.phrase.trim() ||
@@ -123,6 +127,7 @@ async function saveSettings() {
         return;
     }
 
+    // The second reminder has to be at midday or later, mornings are for the first one
     if (
         !(settings.secondTime && minutes(settings.secondTime) >= 720)
     ) {
