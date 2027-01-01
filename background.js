@@ -1,3 +1,8 @@
+// Background script that counts how long the tracked sites stay open and decides when the lockout fires.
+// The lockout triggers when the following conditions are met:
+// 1. The daily usage has passed the time allowance, set as limitMinutes in the settings
+// 2. The current time is before the reminder cutoff
+// 3. The extension is enabled and today is one of the active days
 const DEFAULTS = {
     websites: [
         "youtube.com",
@@ -37,11 +42,13 @@ function today() {
     ].join("-");
 }
 
+// Turns a "HH:MM" value into minutes since midnight so the times can be compared as plain numbers
 function minutes(value) {
     const [h, m] = value.split(":").map(Number);
     return h * 60 + m;
 }
 
+// Usage only counts while inside the tracked window: enabled, an active day, and between the start and end times
 function scheduled(settings) {
     const d = new Date();
 
@@ -96,6 +103,7 @@ async function getCurrentHost() {
     }
 }
 
+// The lockout is placed at a random moment between now and the cutoff, so waiting for the clock cannot get you out of it
 async function scheduleReminder(settings) {
     const now = new Date();
     const cutoff = new Date(now);
@@ -140,6 +148,7 @@ async function runTick() {
         triggered: false
     };
 
+    // New day: the counter starts again and any block left over from yesterday is lifted
     if (usage.date !== today()) {
         usage = {
             date: today(),
@@ -159,6 +168,7 @@ async function runTick() {
     // Kept in storage because the background script is unloaded when idle
     const last = data.lastSample || { time: now, counting: false };
 
+    // Capped at 90 seconds so a long gap (Firefox suspended, machine asleep) cannot credit hours in one tick
     const elapsed = Math.min(
         Math.max(0, (now - last.time) / 1000),
                              90
@@ -174,6 +184,7 @@ async function runTick() {
     const win = await browser.windows.getLastFocused()
     .catch(() => null);
 
+    // Only credited while a tracked tab is actually focused and inside the window
     const counting = Boolean(
         win?.focused &&
         host &&
@@ -191,6 +202,7 @@ async function runTick() {
         cutoff = "12:00";
     }
 
+    // First time the limit is crossed today: mark it and pick the random lockout time
     if (
         settings.enabled &&
         !usage.triggered &&
@@ -205,7 +217,8 @@ async function runTick() {
         });
     }
 
-    // The longer you stay over the limit, the more likely an early lock
+    // The longer you stay over the limit, the more likely an early lock. It is an exponential
+    // curve, so every extra minute over makes the early lock more likely than the one before
     const over = (usage.seconds - settings.limitMinutes * 60) / 60;
     const clock = new Date();
 
@@ -290,6 +303,7 @@ browser.tabs.onUpdated.addListener((id, change) => {
 
 browser.windows.onFocusChanged.addListener(() => tick());
 
+// A stale "counting" sample from the previous session is removed so its time is not credited
 browser.runtime.onStartup.addListener(async () => {
     await browser.storage.local.remove("lastSample");
 
@@ -300,6 +314,7 @@ browser.runtime.onStartup.addListener(async () => {
     await tick();
 });
 
+// Only seeds the defaults on the first install, saved settings are left alone after that
 browser.runtime.onInstalled.addListener(async () => {
     const data = await browser.storage.local.get("settings");
 
