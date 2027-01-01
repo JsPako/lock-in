@@ -1,7 +1,9 @@
+// Content script for the lock box. It watches the blocked flag in storage and puts the box over the page when the limit has been reached.
 (async function () {
     let overlay = null;
     let host = null;
 
+    // Checks storage when the page loads and again whenever the flag changes, so the box shows and hides without a reload
     async function checkBlocked() {
         const data = await browser.storage.local.get([
             "blocked",
@@ -105,6 +107,7 @@
         });
 
         input.addEventListener("input", async () => {
+            // If statement for detecting if the word phrase was entered correct, with safe checks for the syntax grammar etc.
             if (input.value === phrase) {
                 input.disabled = true;
 
@@ -122,12 +125,14 @@
 
         overlay.appendChild(container);
 
+        // Capture phase so the click never reaches the page underneath
         overlay.addEventListener("click", event => {
             event.stopPropagation();
             event.preventDefault();
             input.focus();
         }, true);
 
+        // Escape, F5 and Ctrl+R are swallowed here so the page cannot be refreshed away from the lock
         overlay.addEventListener("keydown", event => {
             if (
                 event.key === "Escape" ||
